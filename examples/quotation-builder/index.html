@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quotation Builder — Freelance PDF Quotation Generator</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- jsPDF pinned version from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="logo-badge">QB</span>
+        <div>
+          <h1>Quotation Builder</h1>
+          <p class="subtitle">Client-ready PDF quotations in under 1 minute</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnOpenPricingModal" class="btn btn-secondary btn-sm" title="Edit Pricing">⚙ Edit Prices</button>
+        <button id="themeToggle" class="btn btn-secondary btn-sm" title="Switch Theme">🌓 Theme</button>
+        <button id="btnReset" class="btn btn-outline btn-sm" title="Clear form">↺ Reset</button>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- Left Column: Interactive Form -->
+      <div class="form-column">
+        <!-- 1. Freelancer & Project Details -->
+        <section class="card" aria-labelledby="heading-details">
+          <div class="card-header">
+            <span class="step-num">1</span>
+            <h2 id="heading-details">Project & Client Details</h2>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label for="projectTitle">Project Title <span class="required">*</span></label>
+              <input type="text" id="projectTitle" placeholder="e.g. Retail Order Management App" required>
+            </div>
+            <div class="form-group">
+              <label for="clientName">Client Name (optional)</label>
+              <input type="text" id="clientName" placeholder="e.g. Ramesh Traders">
+            </div>
+          </div>
+          <div class="grid grid-3">
+            <div class="form-group">
+              <label for="prepByName">Your Name <span class="required">*</span></label>
+              <input type="text" id="prepByName" placeholder="e.g. Tarun Suthar">
+            </div>
+            <div class="form-group">
+              <label for="prepByContact">Your Contact / Phone <span class="required">*</span></label>
+              <input type="text" id="prepByContact" placeholder="e.g. +91 98765 43210">
+            </div>
+            <div class="form-group">
+              <label for="validityDays">Validity (days)</label>
+              <input type="number" id="validityDays" value="15" min="1" max="90">
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Choose Package -->
+        <section class="card" aria-labelledby="heading-package">
+          <div class="card-header">
+            <span class="step-num">2</span>
+            <h2 id="heading-package">Choose Base Package</h2>
+          </div>
+          <p class="section-help">Click to select. Higher packages cumulatively include all lower tier features.</p>
+          <div class="package-cards-grid" id="packageList" role="radiogroup" aria-label="Base Packages">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- 3. Add-ons -->
+        <section class="card" aria-labelledby="heading-addons">
+          <div class="card-header">
+            <span class="step-num">3</span>
+            <h2 id="heading-addons">Add-ons (from higher tiers)</h2>
+          </div>
+          <p class="section-help">Tick features from higher packages. If the sum exceeds a higher tier price, the <strong>capping rule</strong> automatically triggers!</p>
+          <div class="addons-list" id="addonList">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- 4. Extras -->
+        <section class="card" aria-labelledby="heading-extras">
+          <div class="card-header">
+            <span class="step-num">4</span>
+            <h2 id="heading-extras">Extras & Unit Items</h2>
+          </div>
+          <p class="section-help">Specify quantities for optional services and deliverables.</p>
+          <div class="extras-grid" id="extraList">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- 5. Discount -->
+        <section class="card" aria-labelledby="heading-discount">
+          <div class="card-header">
+            <span class="step-num">5</span>
+            <h2 id="heading-discount">Apply Discount</h2>
+          </div>
+          <div class="form-group max-w-sm">
+            <label for="discountAmount">Discount Amount (₹)</label>
+            <div class="input-prefix-wrapper">
+              <span class="input-prefix">₹</span>
+              <input type="number" id="discountAmount" value="0" min="0" step="100">
+            </div>
+            <span class="field-hint">Discount is safely clamped to never exceed subtotal.</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Sticky Live Summary & Export -->
+      <aside class="summary-column">
+        <div class="summary-card sticky" aria-label="Quotation Live Summary">
+          <div class="summary-header">
+            <h3>Live Summary</h3>
+            <span class="currency-tag">INR (₹)</span>
+          </div>
+
+          <div class="summary-body">
+            <div class="summary-row">
+              <span class="summary-label">Selected Tier:</span>
+              <span class="summary-val font-semibold" id="sumPackageName">Basic</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="summary-label">Package Price:</span>
+              <span class="summary-val" id="sumPackagePrice">₹3,000</span>
+            </div>
+
+            <div class="cap-alert" id="capBadgeRow" style="display:none;">
+              <span class="cap-icon">⚡</span>
+              <div>
+                <strong>Capped at higher tier!</strong>
+                <p>Add-on price capped at target tier rate.</p>
+              </div>
+            </div>
+
+            <div class="summary-row">
+              <span class="summary-label">Add-ons Count:</span>
+              <span class="summary-val" id="sumAddonsCount">0</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="summary-label">Extras Total:</span>
+              <span class="summary-val" id="sumExtrasPrice">₹0</span>
+            </div>
+
+            <div class="summary-row" id="rowDiscount" style="display:none;">
+              <span class="summary-label text-danger">Discount:</span>
+              <span class="summary-val text-danger" id="sumDiscount">-₹0</span>
+            </div>
+
+            <hr class="summary-divider">
+
+            <div class="summary-row total-highlight">
+              <span class="total-label">TOTAL:</span>
+              <span class="total-amount" id="sumTotal">₹3,000</span>
+            </div>
+
+            <div class="milestone-box">
+              <div class="milestone-item">
+                <span class="m-label">50% Advance</span>
+                <span class="m-value" id="sumAdvance">₹1,500</span>
+              </div>
+              <div class="milestone-separator">/</div>
+              <div class="milestone-item">
+                <span class="m-label">On Delivery</span>
+                <span class="m-value" id="sumBalance">₹1,500</span>
+              </div>
+            </div>
+
+            <div class="delivery-badge">
+              <span class="d-icon">⏱</span>
+              <span>Estimated Delivery: <strong id="sumDelivery">5-7 days</strong></span>
+            </div>
+          </div>
+
+          <div class="summary-footer">
+            <button id="btnDownloadPdf" class="btn btn-primary btn-block btn-lg">
+              <span>📄 Download PDF</span>
+            </button>
+            <p class="pdf-hint">Standard A4 portrait format • Ready to send to client</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Modal: Editable Custom Pricing -->
+    <div id="pricingModal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modalPricingTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modalPricingTitle">Edit Price List & Rules</h3>
+          <button id="btnCloseModal" class="btn-close" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="section-help">Changes are saved locally on this device in <code>localStorage</code>. Reset anytime to restore defaults.</p>
+          
+          <div class="pricing-edit-group">
+            <h4>Base Package Prices (₹)</h4>
+            <div class="modal-grid" id="modalPackagesGrid"></div>
+          </div>
+
+          <div class="pricing-edit-group">
+            <h4>Add-on Prices (₹)</h4>
+            <div class="modal-grid" id="modalAddonsGrid"></div>
+          </div>
+
+          <div class="pricing-edit-group">
+            <h4>Extras Prices (₹)</h4>
+            <div class="modal-grid" id="modalExtrasGrid"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btnResetDefaults" class="btn btn-outline btn-sm">Restore Default Prices</button>
+          <div class="modal-actions-right">
+            <button id="btnCancelModal" class="btn btn-secondary">Cancel</button>
+            <button id="btnSavePricing" class="btn btn-primary">Save & Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <p>Quotation Builder • Single-source of truth pricing engine • Android 8.0+ terms</p>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

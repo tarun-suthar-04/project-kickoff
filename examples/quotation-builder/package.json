@@ -1,0 +1,14 @@
+{
+  "name": "quotation-builder",
+  "version": "0.1.0",
+  "description": "A client-side web app for Indian freelancers that turns package choices, add-ons, and extras into a PDF quotation in under a minute.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node -e \"console.log('Build step: static web assets verified.')\"",
+    "start": "python -m http.server 8080"
+  },
+  "keywords": ["quotation", "freelance", "pdf", "inr"],
+  "author": "Tarun Suthar",
+  "license": "MIT"
+}

@@ -1,0 +1,29 @@
+---
+description: Cursor rules for Task Tracker CLI
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Task Tracker CLI — Cursor Rules
+
+Generated from AGENTS.md. Read AGENTS.md for the full set of instructions.
+
+## Stack
+
+Python 3.11 + Click + local JSON storage
+
+## Commands
+
+Build: `python -m build`
+Test:  `pytest tests/ -v`
+Lint:  `ruff check .`
+
+TODO: update commands when v0.2 stack changes.
+
+## Code Style
+
+Follow PEP 8. Line length 100.
+
+## Boundaries
+
+Do not modify tasks.json directly in tests.
