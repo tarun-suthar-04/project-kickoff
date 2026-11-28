@@ -48,7 +48,7 @@ def check_commands_drift(pack_dir: Path, findings: list) -> None:
         try:
             pkg_data = json.loads(pkg_json_path.read_text(encoding="utf-8", errors="replace"))
             package_scripts = set(pkg_data.get("scripts", {}).keys())
-        except Exception:
+        except (json.JSONDecodeError, OSError):
             pass
 
     # Find commands inside code blocks

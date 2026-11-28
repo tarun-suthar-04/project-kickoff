@@ -182,9 +182,9 @@ def check_agent_commands(found: dict[str, Path], errors: list, warnings: list) -
         return
     lines = _read(found["AGENTS.md"]).splitlines()
     # Only lines that contain a known shell tool token count as "real commands".
-    cmd_lines = [l for l in lines if COMMAND_TOOLS.search(l)]
+    cmd_lines = [line for line in lines if COMMAND_TOOLS.search(line)]
     for category, pattern in REQUIRED_CMD_CATEGORIES:
-        if not any(pattern.search(l) for l in cmd_lines):
+        if not any(pattern.search(line) for line in cmd_lines):
             errors.append(_err(
                 "AGENTS.md",
                 f"## Commands must include a {category} command "
@@ -228,7 +228,7 @@ def check_starter_prompt_count(found: dict[str, Path], errors: list, warnings: l
     if "STARTER_PROMPTS.md" not in found:
         return
     lines = _read(found["STARTER_PROMPTS.md"]).splitlines()
-    count = sum(1 for l in lines if H3_HEADING.match(l))
+    count = sum(1 for line in lines if H3_HEADING.match(line))
     if count < 3:
         errors.append(_err(
             "STARTER_PROMPTS.md",
