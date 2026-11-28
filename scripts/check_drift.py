@@ -40,7 +40,7 @@ def check_commands_drift(pack_dir: Path, findings: list) -> None:
         return
 
     content = agents_path.read_text(encoding="utf-8", errors="replace")
-    
+
     # Read package.json scripts if present
     pkg_json_path = pack_dir / "package.json"
     package_scripts = set()

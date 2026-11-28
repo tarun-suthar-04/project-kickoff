@@ -3,14 +3,11 @@ Tests for scripts/check_drift.py and sync_context.py.
 """
 
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
 SCRIPTS_DIR = REPO_ROOT / "scripts"
-DRIFT_CHECKER = str(SCRIPTS_DIR / "check_drift.py")
-SYNC_TOOL = str(SCRIPTS_DIR / "sync_context.py")
 
 # Ensure scripts can be imported
 sys.path.insert(0, str(SCRIPTS_DIR))

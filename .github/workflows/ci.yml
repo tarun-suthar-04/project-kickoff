@@ -46,5 +46,6 @@ jobs:
             if [ -d "$dir" ] && [ -f "$dir/REQUIREMENTS.md" ]; then
               echo "Validating example: $dir"
               python scripts/validate_pack.py "$dir"
+              python scripts/check_drift.py "$dir"
             fi
           done
